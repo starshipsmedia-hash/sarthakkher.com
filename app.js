@@ -89,7 +89,8 @@ function applyElements() {
   const showing = EDIT && !hideRemoved && showOld;
   const faded = showing ? sels : '', gone = showing ? '' : sels;
   uiStyle.textContent = (gone ? `:is(${gone}){display:none!important}` : '') + (faded ? `:is(${faded}){opacity:.18!important}` : '');
-
+  // a hidden required field would block the form, so switch removed fields off
+  document.querySelectorAll('#inquiry input,#inquiry select,#inquiry textarea').forEach(f => { f.disabled = !!sels && !!f.closest(sels); });
 }
 const keep = id => !HIDDEN.has(id) || (CURATE && !hideRemoved && showOld);
 function curatable(tile, id) {
@@ -889,15 +890,42 @@ function showFeedHint() {
 }
 
 /* ---------- BOOKING ---------- */
+const NEEDS = ['Creative Direction', 'DP / Cinematography', 'Full Production', 'Photography', 'Podcast Production', 'Editing', 'Short-form / Reels'];
+const picked = new Set();
+NEEDS.forEach(n => { const p = el('button', 'pill', esc(n)); p.type = 'button'; p.dataset.need = slug(n); ui('need-' + slug(n), `Form option: ${n}`, `[data-need="${slug(n)}"]`); p.onclick = () => { picked.has(n) ? picked.delete(n) : picked.add(n); p.classList.toggle('on'); $('#servicesInput').value = [...picked].join(', '); }; $('#needPills').appendChild(p); });
 
 $('#emailLink').href = 'mailto:' + CONFIG.email; $('#emailLink').textContent = CONFIG.email;
 $('#yr').textContent = new Date().getFullYear();
 
+/* the inquiry form posts to a Google Form (starshipsmedia@gmail.com > "sarthakkher.com inquiries");
+   Google doesn't let the page read the reply, so a sent request counts as delivered */
+const GFORM = 'https://docs.google.com/forms/d/e/1FAIpQLSc4Aw3jnjzQoVUPIEcRs7TKJVoh6DrjWZmeI1uN8yPmSOP60w/formResponse';
+const GFIELDS = { name: 'entry.971509284', email: 'entry.1242915104', services: 'entry.1749947109', timeline: 'entry.49906272', budget: 'entry.837431444', message: 'entry.1297327249' };
+$('#inquiry').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (EDIT) return;   // never send the form while editing
+  const f = e.target, status = $('#formStatus'), d = Object.fromEntries(new FormData(f)), btn = f.querySelector('button[type=submit]');
+  const done = () => { status.textContent = "Got it — I'll get back to you within 48 hours."; f.reset(); picked.clear(); document.querySelectorAll('.pill').forEach(p => p.classList.remove('on')); };
+  if (d['bot-field']) return done();   // bots fill the hidden field: pretend it worked
+  const body = new URLSearchParams();
+  Object.entries(GFIELDS).forEach(([k, entry]) => body.append(entry, d[k] || ''));
+  status.textContent = 'Sending…'; btn.disabled = true;
+  try {
+    await fetch(GFORM, { method: 'POST', mode: 'no-cors', body });
+    done();
+  } catch {
+    const text = ['name', 'email', 'services', 'timeline', 'budget', 'message'].filter(k => d[k]).map(k => `${k}: ${d[k]}`).join('\n');
+    status.textContent = 'Opening your email app…';
+    location.href = `mailto:${CONFIG.email}?subject=${encodeURIComponent('Project inquiry' + (d.name ? ' — ' + d.name : ''))}&body=${encodeURIComponent(text)}`;
+  } finally { btn.disabled = false; }
+});
+
 
 $('#openCal').onclick = () => {
   if (!CONFIG.calendly) {
-    const m = $('#emailLink');   // no booking page yet: point people at email instead
-    jumpTo(m, 'center'); setTimeout(() => m.focus({ preventScroll: true }), 900); return;
+    const m = $('#inquiry [name=message]') || $('#inquiry');
+    $('#formStatus').textContent = 'Scheduling link coming soon — drop a note here and I\'ll send times.';
+    jumpTo(m, 'center'); setTimeout(() => m.focus && m.focus({ preventScroll: true }), 900); return;
   }
   frame.className = 'player-frame ig'; frame.style.background = '#fff';
   frame.innerHTML = `<iframe src="${CONFIG.calendly}?hide_gdpr_banner=1&background_color=14110d&text_color=efe6d6&primary_color=a4161a" title="Book a call"></iframe>`;
@@ -1030,6 +1058,10 @@ Object.entries(SECTIONS).forEach(([id, n]) => {
   ['photo-more', 'Photo: Load more (the rest of the photos will not show)', '#morePhotos'],
   ['about-p1', 'About: first paragraph', '.about-copy > p:nth-of-type(1)'], ['about-p2', 'About: second paragraph', '.about-copy > p:nth-of-type(2)'],
   ['services', 'Whole services list', '.services'], ['service-numbers', 'ALL service numbers', '.services span'],
+  ['form', 'Whole inquiry form', '#inquiry'], ['form-submit', 'Send inquiry button', '#inquiry button[type=submit]'],
+  ...[['name', 'Name'], ['email', 'Email'], ['timeline', 'Shoot date'], ['budget', 'Budget'], ['message', 'Project details']]
+    .map(([n, l]) => ['field-' + n, `Form field: ${l}`, `#inquiry label:has([name="${n}"])`]),
+  ['field-services', 'Form field: What do you need?', '#inquiry label:has(#needPills)'],
   ['call-card', 'Whole call box', '.book-side .card:nth-child(1)'], ['call-label', 'Call box: label', '.book-side .card:nth-child(1) .label'],
   ['call-title', 'Call box: heading', '.book-side h3'], ['call-text', 'Call box: text', '.book-side .card:nth-child(1) p:not(.label)'], ['call-button', 'Pick a time button', '#openCal'],
   ['direct-card', 'Whole Direct box', '.book-side .card:nth-child(2)'], ['direct-label', 'Direct box: label', '.book-side .card:nth-child(2) .label'],

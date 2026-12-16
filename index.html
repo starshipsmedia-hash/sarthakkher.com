@@ -122,6 +122,29 @@
     <h2>Let's make <em>something</em></h2>
   </div>
   <div class="book-grid">
+    <form class="form" id="inquiry" name="inquiry">
+      <p class="hp"><label>Leave empty <input name="bot-field"></label></p>
+      <div class="f2">
+        <label>Name<input name="name" required autocomplete="name"></label>
+        <label>Email<input name="email" type="email" required autocomplete="email"></label>
+      </div>
+      <label>What do you need?
+        <div class="pills" id="needPills"></div>
+        <input type="hidden" name="services" id="servicesInput">
+      </label>
+      <div class="f2">
+        <label>Shoot date / timeline<input name="timeline" placeholder="e.g. March 2027, flexible"></label>
+        <label>Budget
+          <select name="budget">
+            <option value="">Select a range</option>
+            <option>Under $2.5k</option><option>$2.5k – $5k</option><option>$5k – $15k</option><option>$15k – $50k</option><option>$50k+</option>
+          </select>
+        </label>
+      </div>
+      <label>Tell me about the project<textarea name="message" rows="5" required placeholder="What it is, where it lives, who it's for"></textarea></label>
+      <button class="btn" type="submit">Send inquiry →</button>
+      <p class="form-status" id="formStatus" role="status"></p>
+    </form>
     <aside class="book-side">
       <div class="card">
         <p class="label">Prefer to talk?</p>

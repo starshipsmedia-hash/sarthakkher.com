@@ -147,7 +147,7 @@ h3{font:400 32px/1.1 var(--serif);margin:8px 0}
 @media(max-width:860px){.about-grid{grid-template-columns:1fr;gap:30px}}
 
 /* book */
-.book-grid{display:block}
+.book-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:28px}
 @media(max-width:900px){.book-grid{grid-template-columns:1fr}}
 .form{display:flex;flex-direction:column;gap:20px;padding:32px;border:1px solid var(--line);border-radius:20px;background:var(--bg2)}
 .form label{display:flex;flex-direction:column;gap:8px;font:500 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
@@ -161,8 +161,7 @@ h3{font:400 32px/1.1 var(--serif);margin:8px 0}
 .hp{display:none}
 .form-status{font-size:14px;color:var(--red-text);min-height:1.2em}
 .form .btn{align-self:flex-start}
-.book-side{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-@media(max-width:700px){.book-side{grid-template-columns:1fr}}
+.book-side{display:flex;flex-direction:column;gap:20px}
 .card{padding:28px;border:1px solid var(--line);border-radius:20px}
 .card p{color:var(--mute);margin-bottom:18px}
 .card .label{margin-bottom:0}
