@@ -328,22 +328,34 @@ let showcaseKill = null;
 function buildShowcase(reel) {
   if (showcaseKill) showcaseKill();
   const box = el('div', 'vcard showcase');
-  box.innerHTML = `<div class="thumb"><div class="sc-track">${reel.map(v => `<div class="sc-slide"><img alt="${esc(v.title)}"></div>`).join('')}</div>
+  /* the track holds a copy of the last video before the first and of the first after the last,
+     so going back from the first (or on from the last) slides ONE step, then quietly jumps to the real slide */
+  const LOOP = reel.length > 1, slides = LOOP ? [reel[reel.length - 1], ...reel, reel[0]] : reel, OFF = LOOP ? 1 : 0;
+  box.innerHTML = `<div class="thumb"><div class="sc-track">${slides.map(v => `<div class="sc-slide"><img alt="${esc(v.title)}"></div>`).join('')}</div>
       <div class="sc-player"><div></div></div><div class="sc-hit" title="Play with sound"></div>
       <button class="sc-arrow sc-prev" aria-label="Previous video">‹</button><button class="sc-arrow sc-next" aria-label="Next video">›</button>
       <button class="sc-sound" aria-label="Unmute">Sound off</button>
       <div class="sc-dots">${reel.map((_, i) => `<button aria-label="Video ${i + 1}"></button>`).join('')}</div></div>
     <div class="vmeta"><h4></h4><span></span></div>`;
-  box.querySelectorAll('.sc-slide img').forEach((img, i) => ytThumb(img, reel[i].id));
+  box.querySelectorAll('.sc-slide img').forEach((img, k) => ytThumb(img, slides[k].id));
   const track = box.querySelector('.sc-track'), pw = box.querySelector('.sc-player'), dots = [...box.querySelectorAll('.sc-dots button')];
   const sound = box.querySelector('.sc-sound');
   let i = 0, yt = null, muted = true, visible = true, alive = true;
   const h4 = box.querySelector('h4');
   editable(h4, () => 'video:' + reel[i].id, () => esc(reel[i].origTitle), h => { const v = reel[i]; v.title = h == null ? v.origTitle : h.replace(/<[^>]+>/g, ''); });
   const meta = v => { h4.textContent = v.title; box.querySelector('.vmeta span').innerHTML = v.netflix ? '' : `${esc(v.client)}<i class="vrole"> · ${esc(v.roles[0])}</i>`; };
-  function go(n) {
+  let snapT = null;
+  const place = (p, glide) => {
+    if (!glide) track.style.transition = 'none';
+    track.style.transform = `translateX(-${p * 100}%)`;
+    if (!glide) { void track.offsetWidth; track.style.transition = ''; }
+  };
+  function go(n, glide = true) {
+    if (snapT) { clearTimeout(snapT); snapT = null; place(i + OFF, false); }   // finish an unfinished wrap first
     i = (n + reel.length) % reel.length;
-    track.style.transform = `translateX(-${i * 100}%)`;
+    const p = LOOP && n < 0 ? 0 : LOOP && n >= reel.length ? reel.length + 1 : i + OFF;   // wrapping: slide onto the copy
+    place(p, glide);
+    if (p !== i + OFF) snapT = setTimeout(() => { snapT = null; place(i + OFF, false); }, 750);   // then jump to the real one (looks identical)
     dots.forEach((d, k) => d.classList.toggle('on', k === i));
     meta(reel[i]);
     pw.classList.add('cut'); pw.classList.remove('on'); void pw.offsetWidth; pw.classList.remove('cut');
@@ -420,7 +432,7 @@ function buildShowcase(reel) {
     hintT = setTimeout(() => {
       if (hinted || !alive || !visible) return;
       hinted = true;
-      const base = `translateX(-${i * 100}%)`, peekTo = `translateX(calc(-${i * 100}% - 16%))`;
+      const base = `translateX(-${(i + OFF) * 100}%)`, peekTo = `translateX(calc(-${(i + OFF) * 100}% - 16%))`;
       const opts = { duration: 1400, easing: 'cubic-bezier(.45,0,.25,1)' };
       track.animate([{ transform: base }, { transform: peekTo, offset: .45 }, { transform: peekTo, offset: .6 }, { transform: base }], opts);
       pw.animate([{ transform: 'none' }, { transform: 'translateX(-16%)', offset: .45 }, { transform: 'translateX(-16%)', offset: .6 }, { transform: 'none' }], opts);
@@ -463,7 +475,7 @@ function buildShowcase(reel) {
   });
   box._resume = () => { if (yt && yt.playVideo && visible) yt.playVideo(); if (clip && visible) clip.play().catch(() => {}); };
   showcaseKill = () => { alive = false; io.disconnect(); if (yt && yt.destroy) yt.destroy(); if (clip) { clip.pause(); clip.removeAttribute('src'); clip.load(); } showcaseKill = null; };
-  go(0);
+  go(0, false);
   return box;
 }
 let curW = 'all';
