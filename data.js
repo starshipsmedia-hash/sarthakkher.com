@@ -31,6 +31,14 @@ window.SITE_DATA = {
    "series": "#TenOnTen"
   },
   {
+   "id": "fsnxb9LnCSY",
+   "title": "Chase Infiniti: Voices of the Year",
+   "client": "Rolling Stone",
+   "roles": [
+    "Filmmaker"
+   ]
+  },
+  {
    "id": "SBuKtNl_eGM",
    "title": "Elders, Jesus & Freedom of Speech — #TenOnTen",
    "client": "Vir Das",

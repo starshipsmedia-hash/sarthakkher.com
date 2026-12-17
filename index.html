@@ -121,45 +121,25 @@
     <p class="label">05 — Book</p>
     <h2>Let's make <em>something</em></h2>
   </div>
-  <div class="book-grid">
-    <form class="form" id="inquiry" name="inquiry">
-      <p class="hp"><label>Leave empty <input name="bot-field"></label></p>
-      <div class="f2">
-        <label>Name<input name="name" required autocomplete="name"></label>
-        <label>Email<input name="email" type="email" required autocomplete="email"></label>
-      </div>
-      <label>What do you need?
-        <div class="pills" id="needPills"></div>
-        <input type="hidden" name="services" id="servicesInput">
-      </label>
-      <div class="f2">
-        <label>Shoot date / timeline<input name="timeline" placeholder="e.g. March 2027, flexible"></label>
-        <label>Budget
-          <select name="budget">
-            <option value="">Select a range</option>
-            <option>Under $2.5k</option><option>$2.5k – $5k</option><option>$5k – $15k</option><option>$15k – $50k</option><option>$50k+</option>
-          </select>
-        </label>
-      </div>
-      <label>Tell me about the project<textarea name="message" rows="5" required placeholder="What it is, where it lives, who it's for"></textarea></label>
-      <button class="btn" type="submit">Send inquiry →</button>
-      <p class="form-status" id="formStatus" role="status"></p>
-    </form>
-    <aside class="book-side">
-      <div class="card">
-        <p class="label">Prefer to talk?</p>
-        <h3>Book a 20-min call</h3>
-        <p>Pick a time that works and we'll talk scope, dates and budget.</p>
-        <button class="btn" id="openCal">Pick a time</button>
-      </div>
-      <div class="card">
-        <p class="label">Direct</p>
-        <a class="direct" id="emailLink" href="#">email</a>
-        <a class="direct" href="https://ig.me/m/sarthak_kher" target="_blank" rel="noopener">DM on Instagram</a>
-        <a class="direct" href="https://www.youtube.com/channel/UCk_9rOEwag04wn4JpBxFxLw" target="_blank" rel="noopener">YouTube</a>
-      </div>
-    </aside>
-  </div>
+  <form class="form book-form" id="inquiry" name="inquiry">
+    <p class="hp"><label>Leave empty <input name="bot-field"></label></p>
+    <div class="f2">
+      <label><span>First name <small>(required)</small></span><input name="first" required autocomplete="given-name"></label>
+      <label><span>Last name <small>(required)</small></span><input name="last" required autocomplete="family-name"></label>
+    </div>
+    <label><span>Email <small>(required)</small></span><input name="email" type="email" required autocomplete="email"></label>
+    <label><span>Phone <small>(optional)</small></span><input name="phone" type="tel" autocomplete="tel" placeholder="+1"></label>
+    <label><span>Subject <small>(required)</small></span><input name="subject" required></label>
+    <label><span>Message <small>(required)</small></span><textarea name="message" rows="6" required></textarea></label>
+    <label><span>How did you hear about me? <small>(optional)</small></span>
+      <select name="heard">
+        <option value="">Select an option</option>
+        <option>Instagram</option><option>YouTube</option><option>Friend / referral</option><option>Saw my work on a project</option><option>Google</option><option>Other</option>
+      </select>
+    </label>
+    <button class="btn" type="submit">Submit</button>
+    <p class="form-status" id="formStatus" role="status"></p>
+  </form>
 </section>
 
 <footer class="foot">
@@ -189,6 +169,7 @@
 <script src="texts.js"></script>
 <script src="strips.js"></script>
 <script src="clips.js"></script>
+<script src="views.js"></script>
 <script src="gallery.js"></script>
 <script src="app.js"></script>
 </body>

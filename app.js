@@ -275,11 +275,11 @@ function buildStrips() {
 buildStrips();
 
 (function clients() {
-  const names = ['Vir Das', 'Nimesh Patel', 'The Chicago Theatre', 'Gucci Turban Podcast'];   // TODO: confirm / add
+  const names = ['Netflix', 'Nimesh Patel', 'Vir Das', 'Rolling Stone'];
   const t = $('#clients');
   names.forEach(n => ui('client-' + slug(n), `Client: ${n}`, `[data-client="${slug(n)}"]`));
   (EDIT ? names : [...names, ...names, ...names, ...names]).forEach(n => {
-    const x = el('span', null, esc(n) + ' <b style="color:var(--accent)">✦</b>'); x.dataset.client = slug(n); t.appendChild(x);
+    const x = el('span', null, esc(n) + ' <b class="sep">·</b>'); x.dataset.client = slug(n); t.appendChild(x);
   });
 })();
 
@@ -316,7 +316,7 @@ function markFeature() {
   cards.forEach(t => t.classList.toggle('half', wide > 0 && rest.indexOf(t) >= rest.length - wide));
 }
 /* ---------- SHOWCASE: the big first spot, auto-playing these videos in a loop ---------- */
-const SHOWCASE = ['XA_CdOkiuKU', 'eRgc3C3ymCU', '0ZmqQtWxeck'];   // Fool Volume, Buy The Dip, Khichdi
+const SHOWCASE = ['XA_CdOkiuKU', 'eRgc3C3ymCU', '0ZmqQtWxeck', 'fsnxb9LnCSY'];   // Fool Volume, Buy The Dip, Khichdi, Rolling Stone (Chase Infiniti)
 let ytApi;
 function loadYT() {
   return ytApi || (ytApi = new Promise(res => {
@@ -369,8 +369,9 @@ function buildShowcase(reel) {
   let showT, stillT, blocked = false, played = false, slidePlaying = false;
   const LIVE = CAN_HOVER && !PARAMS.has('phone');   // ?phone previews the phone version on a computer. YouTube autoplay on phones is unreliable (sign-in prompts, Low Power Mode)
   /* phones: play the saved clips (clips/<id>.mp4, with sound) instead of YouTube; without them, a sliding cover show */
-  const CLIPMODE = !LIVE && reel.every(v => CLIPS.has(v.id));
-  let clip = null;
+  /* computers too: YouTube embeds often refuse to play ("confirm you're not a bot"), which made the showcase skip every few seconds */
+  const CLIPMODE = reel.every(v => CLIPS.has(v.id));
+  let clip = null, firstShown = false;
   function armStill() {
     clearTimeout(stillT);
     if (CLIPMODE) {   // autoplay blocked (Low Power Mode): fall back to sliding covers
@@ -395,7 +396,7 @@ function buildShowcase(reel) {
     muted = m;
     if (yt) muted ? yt.mute() : yt.unMute();
     if (clip) { clip.muted = muted; if (!muted) { blocked = false; clip.play().catch(() => {}); } }
-    sound.textContent = muted ? (CLIPMODE ? 'Tap for sound' : 'Sound off') : 'Sound on';
+    sound.textContent = muted ? (CLIPMODE ? (LIVE ? 'Click for sound' : 'Tap for sound') : 'Sound off') : 'Sound on';
     sound.setAttribute('aria-label', muted ? 'Unmute' : 'Mute');
   };
   sound.onclick = e => { e.stopPropagation(); if (yt || clip) setSound(!muted); };
@@ -434,11 +435,11 @@ function buildShowcase(reel) {
       if (hinted || !alive || !visible) return;
       hinted = true;
       const base = `translateX(-${(i + OFF) * 100}%)`, peekTo = `translateX(calc(-${(i + OFF) * 100}% - 16%))`;
-      const opts = { duration: 1400, easing: 'cubic-bezier(.45,0,.25,1)' };
+      const opts = { duration: 3000, easing: 'cubic-bezier(.37,0,.63,1)' };   // slow, gentle peek
       track.animate([{ transform: base }, { transform: peekTo, offset: .45 }, { transform: peekTo, offset: .6 }, { transform: base }], opts);
       pw.animate([{ transform: 'none' }, { transform: 'translateX(-16%)', offset: .45 }, { transform: 'translateX(-16%)', offset: .6 }, { transform: 'none' }], opts);
-      swipeTip.classList.add('on'); setTimeout(() => swipeTip.classList.remove('on'), 2200);
-    }, 1000);
+      swipeTip.classList.add('on'); setTimeout(() => swipeTip.classList.remove('on'), 4400);
+    }, 5500);   // after the cover has faded into the video
   }
   if (!LIVE && !CLIPMODE) hintSoon();   // cover slideshow: nudge after a second too
   /* only play while it's on screen */
@@ -453,12 +454,15 @@ function buildShowcase(reel) {
     Object.assign(clip, { muted: true, playsInline: true, autoplay: true, preload: 'auto' });
     clip.setAttribute('playsinline', ''); clip.setAttribute('muted', '');
     pw.replaceChildren(clip);
-    clip.addEventListener('playing', () => { played = slidePlaying = true; blocked = false; clearTimeout(stillT); clearTimeout(showT); showT = setTimeout(() => { pw.classList.add('on'); hintSoon(); }, 250); });
+    clip.addEventListener('playing', () => { played = slidePlaying = true; blocked = false; clearTimeout(stillT); clearTimeout(showT); showT = setTimeout(() => {
+      pw.classList.add('on'); hintSoon();
+      if (!firstShown) { firstShown = true; setTimeout(() => pw.classList.add('quick'), 5000); }   // later videos: no hold, quick fade
+    }, firstShown ? 250 : 2690); });   // first video only: hold the thumbnail 2.69 s, then the slow 5 s fade
     clip.addEventListener('ended', () => go(i + 1));
     clip.addEventListener('error', () => setTimeout(() => go(i + 1), 1500));
     setSound(true);
   } else if (!LIVE) { sound.remove(); box.classList.add('still'); }
-  if (LIVE) loadYT().then(YT => {
+  if (LIVE && !CLIPMODE) loadYT().then(YT => {
     if (!alive) return;
     yt = new YT.Player(pw.firstElementChild, {
       host: 'https://www.youtube.com', videoId: reel[i].id,
@@ -533,7 +537,7 @@ function collapseWork(n) {
 function renderWork(filter) {
   const g = $('#workGrid'); g.innerHTML = ''; inlineCard = null;
   curW = filter;
-  const reel = filter === 'all' ? SHOWCASE.map(id => WORK.find(v => v.id === id)).filter(v => v && pub(v.id)) : [];
+  const reel = filter === 'all' ? SHOWCASE.map(id => WORK.find(v => v.id === id)).filter(v => v && pub(v.id) && CLIPS.has(v.id)) : [];   // only videos with a saved clip (YouTube embeds often refuse to play)
   if (reel.length) g.appendChild(buildShowcase(reel));
   const list = WORK.filter(v => keep(v.id) && !reel.includes(v) && (filter === 'all' || (filter === 'Netflix' && v.netflix) || v.client === filter || v.roles.includes(filter)));
   list.forEach((v, i) => {
@@ -570,11 +574,14 @@ function mix(...lists) { const out = []; const m = Math.max(...lists.map(l => l.
 const SHORTS = sortSaved(mix(clientReels, yts, ownReels), 'shorts');
 
 let shortList = SHORTS, shortShown = 0;
+const fmtViews = n => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'K' : String(n);
 function shortTile(s, idx) {
   const t = el('div', 'stile');
   if (s.src === 'yt') { const im = new Image(); im.alt = s.title; im.loading = 'lazy'; ytThumb(im, s.id, true); t.appendChild(im); attachPreview(t, t, s.id); }
   else { const c = igCrop(s.id); c.classList.add(s.r ? 'wide' : 'reel'); if (s.r) c.style.aspectRatio = 1 / s.r; t.appendChild(c); if (CLIPS.has(s.id)) attachPreview(t, c, s.id, { mp4: clipSrc(s.id) }); }   // r = not vertical: show it whole, centred
   t.appendChild(el('span', 'tag', esc(s.tag)));
+  const nv = (window.VIEWS || {})[s.id];
+  if (nv >= 1000) t.appendChild(el('span', 'views', fmtViews(nv) + ' views'));   // small counts would undersell
   if (s.src === 'yt' || s.who === 'Personal') t.appendChild(editable(el('div', 'cap', esc(vTitle(s.id, s.title))), 'video:' + s.id, esc(s.title)));
   t.appendChild(el('div', 'shield')); t.appendChild(playBtn()); shineIO.observe(t);
   t.onclick = () => { if (CURATE || arranging) return; openFeed(shortList, shortList.indexOf(s)); };
@@ -890,22 +897,20 @@ function showFeedHint() {
 }
 
 /* ---------- BOOKING ---------- */
-const NEEDS = ['Creative Direction', 'DP / Cinematography', 'Full Production', 'Photography', 'Podcast Production', 'Editing', 'Short-form / Reels'];
-const picked = new Set();
-NEEDS.forEach(n => { const p = el('button', 'pill', esc(n)); p.type = 'button'; p.dataset.need = slug(n); ui('need-' + slug(n), `Form option: ${n}`, `[data-need="${slug(n)}"]`); p.onclick = () => { picked.has(n) ? picked.delete(n) : picked.add(n); p.classList.toggle('on'); $('#servicesInput').value = [...picked].join(', '); }; $('#needPills').appendChild(p); });
 
-$('#emailLink').href = 'mailto:' + CONFIG.email; $('#emailLink').textContent = CONFIG.email;
 $('#yr').textContent = new Date().getFullYear();
 
 /* the inquiry form posts to a Google Form (starshipsmedia@gmail.com > "sarthakkher.com inquiries");
    Google doesn't let the page read the reply, so a sent request counts as delivered */
 const GFORM = 'https://docs.google.com/forms/d/e/1FAIpQLSc4Aw3jnjzQoVUPIEcRs7TKJVoh6DrjWZmeI1uN8yPmSOP60w/formResponse';
-const GFIELDS = { name: 'entry.971509284', email: 'entry.1242915104', services: 'entry.1749947109', timeline: 'entry.49906272', budget: 'entry.837431444', message: 'entry.1297327249' };
+/* Google Form questions: Name, Email, Subject, Phone, How did you hear about me?, Message */
+const GFIELDS = { name: 'entry.971509284', email: 'entry.1242915104', subject: 'entry.1749947109', phone: 'entry.49906272', heard: 'entry.837431444', message: 'entry.1297327249' };
 $('#inquiry').addEventListener('submit', async e => {
   e.preventDefault();
   if (EDIT) return;   // never send the form while editing
   const f = e.target, status = $('#formStatus'), d = Object.fromEntries(new FormData(f)), btn = f.querySelector('button[type=submit]');
-  const done = () => { status.textContent = "Got it — I'll get back to you within 48 hours."; f.reset(); picked.clear(); document.querySelectorAll('.pill').forEach(p => p.classList.remove('on')); };
+  d.name = [d.first, d.last].filter(Boolean).join(' ');
+  const done = () => { status.textContent = "Got it — I'll get back to you within 48 hours."; f.reset(); };
   if (d['bot-field']) return done();   // bots fill the hidden field: pretend it worked
   const body = new URLSearchParams();
   Object.entries(GFIELDS).forEach(([k, entry]) => body.append(entry, d[k] || ''));
@@ -914,23 +919,13 @@ $('#inquiry').addEventListener('submit', async e => {
     await fetch(GFORM, { method: 'POST', mode: 'no-cors', body });
     done();
   } catch {
-    const text = ['name', 'email', 'services', 'timeline', 'budget', 'message'].filter(k => d[k]).map(k => `${k}: ${d[k]}`).join('\n');
+    const text = ['name', 'email', 'phone', 'subject', 'heard', 'message'].filter(k => d[k]).map(k => `${k}: ${d[k]}`).join('\n');
     status.textContent = 'Opening your email app…';
-    location.href = `mailto:${CONFIG.email}?subject=${encodeURIComponent('Project inquiry' + (d.name ? ' — ' + d.name : ''))}&body=${encodeURIComponent(text)}`;
+    location.href = `mailto:${CONFIG.email}?subject=${encodeURIComponent(d.subject || ('Project inquiry' + (d.name ? ' — ' + d.name : '')))}&body=${encodeURIComponent(text)}`;
   } finally { btn.disabled = false; }
 });
 
 
-$('#openCal').onclick = () => {
-  if (!CONFIG.calendly) {
-    const m = $('#inquiry [name=message]') || $('#inquiry');
-    $('#formStatus').textContent = 'Scheduling link coming soon — drop a note here and I\'ll send times.';
-    jumpTo(m, 'center'); setTimeout(() => m.focus && m.focus({ preventScroll: true }), 900); return;
-  }
-  frame.className = 'player-frame ig'; frame.style.background = '#fff';
-  frame.innerHTML = `<iframe src="${CONFIG.calendly}?hide_gdpr_banner=1&background_color=14110d&text_color=efe6d6&primary_color=a4161a" title="Book a call"></iframe>`;
-  $('#playerCap').textContent = ''; player.classList.add('open'); document.body.style.overflow = 'hidden';
-};
 
 /* ---------- REARRANGE VIDEOS ---------- */
 function gridOf(name) { return $(name === 'work' ? '#workGrid' : name === 'photos' ? '#photoGrid' : '#shortsGrid'); }
@@ -1052,16 +1047,15 @@ Object.entries(SECTIONS).forEach(([id, n]) => {
   ['clients-label', '"Worked with" label', '.clients .label'],
   ['work-filters', 'Work: all filters', '#chips'], ['work-titles', 'Titles on ALL work cards', '#workGrid .vmeta h4'], ['work-credits', 'Credits on ALL work cards', '#workGrid .vmeta span'], ['work-roles', 'Job titles (DP, Filmmaker…) on ALL work cards', '.vmeta .vrole'],
   ['shorts-play-all', 'Play all button', '#openFeed'], ['shorts-filters', 'Shorts: all filters', '#shortChips'],
-  ['shorts-tags', 'Tags on ALL shorts', '.stile .tag'], ['shorts-captions', 'Captions on ALL shorts', '.stile .cap'],
+  ['shorts-tags', 'Tags on ALL shorts', '.stile .tag'], ['shorts-views', 'View counts on ALL shorts', '.stile .views'], ['shorts-captions', 'Captions on ALL shorts', '.stile .cap'],
   ['shorts-more', 'Shorts: Load more (the rest of the shorts will not show)', '#moreShorts'],
   ['photo-filters', 'Photo: all filters', '#photoChips'], ['photo-tags', 'Client tags on ALL photos', '.ptag'],
   ['photo-more', 'Photo: Load more (the rest of the photos will not show)', '#morePhotos'],
   ['about-p1', 'About: first paragraph', '.about-copy > p:nth-of-type(1)'], ['about-p2', 'About: second paragraph', '.about-copy > p:nth-of-type(2)'],
   ['services', 'Whole services list', '.services'], ['service-numbers', 'ALL service numbers', '.services span'],
   ['form', 'Whole inquiry form', '#inquiry'], ['form-submit', 'Send inquiry button', '#inquiry button[type=submit]'],
-  ...[['name', 'Name'], ['email', 'Email'], ['timeline', 'Shoot date'], ['budget', 'Budget'], ['message', 'Project details']]
+  ...[['first', 'First name'], ['last', 'Last name'], ['email', 'Email'], ['phone', 'Phone'], ['subject', 'Subject'], ['message', 'Message'], ['heard', 'How did you hear about me?']]
     .map(([n, l]) => ['field-' + n, `Form field: ${l}`, `#inquiry label:has([name="${n}"])`]),
-  ['field-services', 'Form field: What do you need?', '#inquiry label:has(#needPills)'],
   ['call-card', 'Whole call box', '.book-side .card:nth-child(1)'], ['call-label', 'Call box: label', '.book-side .card:nth-child(1) .label'],
   ['call-title', 'Call box: heading', '.book-side h3'], ['call-text', 'Call box: text', '.book-side .card:nth-child(1) p:not(.label)'], ['call-button', 'Pick a time button', '#openCal'],
   ['direct-card', 'Whole Direct box', '.book-side .card:nth-child(2)'], ['direct-label', 'Direct box: label', '.book-side .card:nth-child(2) .label'],
