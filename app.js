@@ -279,7 +279,7 @@ buildStrips();
   const t = $('#clients');
   names.forEach(n => ui('client-' + slug(n), `Client: ${n}`, `[data-client="${slug(n)}"]`));
   (EDIT ? names : [...names, ...names, ...names, ...names]).forEach(n => {
-    const x = el('span', null, esc(n) + ' <b class="sep">·</b>'); x.dataset.client = slug(n); t.appendChild(x);
+    const x = el('span', null, esc(n)); x.dataset.client = slug(n); t.appendChild(x);
   });
 })();
 
@@ -1328,3 +1328,33 @@ if (EDIT) {
 const menuBtn = $('#menuBtn'), mm = $('#mobileMenu');
 menuBtn.onclick = () => { const o = mm.classList.toggle('open'); menuBtn.setAttribute('aria-expanded', o); document.body.classList.toggle('menu-open', o); };
 mm.querySelectorAll('a').forEach(a => a.onclick = () => { mm.classList.remove('open'); document.body.classList.remove('menu-open'); menuBtn.setAttribute('aria-expanded', false); });
+
+/* Book-section video: size/position from layout.js; ?video opens a local editor that saves it */
+(() => {
+  const box = document.querySelector('.book-media'); if (!box) return;
+  const v = Object.assign({ w: 560, x: 0, y: 0 }, window.BOOK_VIDEO || {});
+  const apply = () => { box.style.setProperty('--bv-w', v.w + 'px'); box.style.setProperty('--bv-x', v.x + 'px'); box.style.setProperty('--bv-y', v.y + 'px'); };
+  apply();
+  if (!/[?&]video\b/.test(location.search) || !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
+  document.body.classList.add('vlayout');
+  const saved = { ...v };
+  const p = document.createElement('div'); p.className = 'vpanel';
+  const slider = (k, label, min, max) => `<label>${label}<input type="range" data-k="${k}" min="${min}" max="${max}" step="1"><span data-o="${k}"></span></label>`;
+  p.innerHTML = `<b>Book video layout</b>${slider('w', 'Size', 200, 800)}${slider('x', 'Left / right', -500, 500)}${slider('y', 'Up / down', -400, 400)}
+    <div class="row"><button class="reset" type="button">Undo changes</button><button class="save" type="button">Save</button></div><small>Drag the video to move it. Position applies on computers; phones keep it centred above the form.</small>`;
+  document.body.appendChild(p);
+  const msg = p.querySelector('small');
+  const sync = () => { p.querySelectorAll('input').forEach(i => { i.value = v[i.dataset.k]; p.querySelector(`[data-o="${i.dataset.k}"]`).textContent = v[i.dataset.k]; }); apply(); };
+  p.addEventListener('input', e => { const k = e.target.dataset.k; if (k) { v[k] = +e.target.value; sync(); msg.textContent = 'Not saved yet'; } });
+  p.querySelector('.reset').onclick = () => { Object.assign(v, saved); sync(); msg.textContent = 'Back to the last saved layout'; };
+  p.querySelector('.save').onclick = async () => {
+    try { const r = await fetch('/api/bookvideo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(v) });
+      if (!r.ok) throw 0; Object.assign(saved, v); msg.textContent = 'Saved ✓'; } catch { msg.textContent = 'Could not save, is serve.py running?'; }
+  };
+  const vid = box.querySelector('video'); let d = null;
+  vid.addEventListener('pointerdown', e => { d = { sx: e.clientX, sy: e.clientY, x: v.x, y: v.y }; vid.setPointerCapture(e.pointerId); e.preventDefault(); });
+  vid.addEventListener('pointermove', e => { if (!d) return; v.x = Math.round(d.x + e.clientX - d.sx); v.y = Math.round(d.y + e.clientY - d.sy); sync(); msg.textContent = 'Not saved yet'; });
+  vid.addEventListener('pointerup', () => { d = null; });
+  sync(); msg.textContent = 'Drag the video, or use the sliders';
+  setTimeout(() => box.scrollIntoView({ block: 'center' }), 600);
+})();
