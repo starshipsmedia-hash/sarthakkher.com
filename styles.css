@@ -173,7 +173,7 @@ h3{font:400 32px/1.1 var(--serif);margin:8px 0}
 .player-frame{width:min(1400px,100%);aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}
 .player-frame.vertical{width:auto;height:min(86vh,900px);aspect-ratio:9/16}
 .player-frame.ig{width:min(480px,100%);height:min(88vh,860px);aspect-ratio:auto;background:#fff}
-.player-frame iframe{width:100%;height:100%;border:0}
+.player-frame iframe,.player-frame video{width:100%;height:100%;border:0;display:block;background:#000}
 .player-cap{margin-top:16px;font:400 22px var(--serif);color:var(--ink);text-align:center}
 .close{position:absolute;top:18px;right:22px;z-index:3;width:46px;height:46px;border-radius:50%;font-size:28px;line-height:1;background:rgba(239,230,214,.1);transition:background .2s}
 .close:hover{background:var(--accent)}
@@ -529,16 +529,21 @@ h2{font-size:clamp(38px,5.6vw,80px);line-height:1;letter-spacing:-.035em}
 .book-form .btn{justify-content:center;padding:15px 34px;font-size:17px}
 .marquee-track .sep{color:var(--mute);font-weight:400;margin-left:30px}
 @media(max-width:720px){.stile .views{left:10px;right:auto;top:38px;font-size:10px}}
-.hero h1,.hero h1 em{font-family:'Playfair Display',Georgia,serif;font-weight:700}
-.hero h1{letter-spacing:-.015em}
+.hero h1,.hero h1 em{font-family:'Oswald','Arial Narrow',sans-serif;font-weight:600}
+.hero h1{letter-spacing:-.005em;line-height:1;margin-bottom:16px}
+.hero .hero-sub{margin-top:16px;margin-bottom:34px}
 .book-wrap{display:grid;grid-template-columns:minmax(0,720px) minmax(0,1fr);gap:clamp(40px,6vw,96px);align-items:center}
 .book-media{display:flex;justify-content:center}
 .book-media video{width:100%;max-width:var(--bv-w,560px);aspect-ratio:4/3;object-fit:cover;border-radius:11% / 14.7%;background:var(--bg);display:block}
 @media(max-width:900px){.book-wrap{grid-template-columns:1fr}.book-media{order:-1}.book-media video{max-width:480px}}
 @media(min-width:901px){.book-media video{transform:translate(var(--bv-x,0px),var(--bv-y,0px))}}
-.vlayout .book-media video{cursor:grab;outline:2px dashed var(--accent);outline-offset:6px}
-.vlayout .book-media video:active{cursor:grabbing}
-.vpanel{position:fixed;right:20px;bottom:20px;z-index:200;background:#1d1917;border:1px solid var(--line);border-radius:16px;padding:16px 18px;width:300px;font:13px var(--sans);color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.vlayout .book-media video,.vlayout .hero .hero-sub,.vlayout .hero h1,.vlayout .hero .roles{cursor:grab;user-select:none}
+.vlayout .vsel{outline:2px dashed var(--accent);outline-offset:6px}
+.vlayout .vsel:active{cursor:grabbing}
+.vpanel .pick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.vpanel .pick button{flex:none;padding:7px 11px;font-weight:500;white-space:nowrap}
+.vpanel .pick button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.vpanel{position:fixed;right:20px;bottom:20px;z-index:200;background:#1d1917;border:1px solid var(--line);border-radius:16px;padding:16px 18px;width:340px;font:13px var(--sans);color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.5)}
 .vpanel b{display:block;font-size:14px;margin-bottom:10px}
 .vpanel label{display:grid;grid-template-columns:90px 1fr 46px;align-items:center;gap:8px;margin:8px 0}
 .vpanel input{width:100%;accent-color:var(--accent)}
@@ -546,3 +551,9 @@ h2{font-size:clamp(38px,5.6vw,80px);line-height:1;letter-spacing:-.035em}
 .vpanel button{flex:1;padding:9px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font:600 13px var(--sans);cursor:pointer}
 .vpanel button.save{background:var(--ink);color:var(--bg)}
 .vpanel small{display:block;margin-top:10px;color:var(--mute);min-height:1.2em}
+.hero .hero-sub{font-size:var(--hs-fs,21px);max-width:none;width:min(100%,27em)}
+@media(min-width:901px){.hero .hero-sub{transform:translate(var(--hs-x,0px),var(--hs-y,0px))}}
+@media(max-width:720px){.hero .hero-sub{font-size:calc(var(--hs-fs,21px) * .85)}}
+.hero h1{font-size:min(var(--hn-fs,170px),15vw)}
+.hero .roles{font-size:min(var(--hr-fs,32px),6vw)}
+@media(min-width:901px){.hero h1{transform:translate(var(--hn-x,0px),var(--hn-y,0px))}.hero .roles{transform:translate(var(--hr-x,0px),var(--hr-y,0px))}}

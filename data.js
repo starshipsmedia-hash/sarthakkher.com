@@ -31,6 +31,15 @@ window.SITE_DATA = {
    "series": "#TenOnTen"
   },
   {
+   "id": "btd-flyer-promo",
+   "title": "Buy The Dip: Flyering NYC",
+   "client": "Nimesh Patel",
+   "roles": [
+    "Filmmaker"
+   ],
+   "file": true
+  },
+  {
    "id": "fsnxb9LnCSY",
    "title": "Chase Infiniti: Voices of the Year",
    "client": "Rolling Stone",

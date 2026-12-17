@@ -299,7 +299,7 @@ function chips(host, items, onPick) {
 const ORDER = ['0ZmqQtWxeck', 'NNvZDzLW-Kk', 'X3SKWCKHrxc', 'SPshX3nl4ow', 'ssliGdpJxQ8', 'vAkU_aO-0NQ', 'S0txIF33ydc', '8TrbzPEi-so'];   // Khichdi first, then stand-up, then #TenOnTen
 const rank = v => { const i = ORDER.indexOf(v.id); return i >= 0 ? i : v.series === '#TenOnTen' ? 100 : v.client === 'Personal' ? 300 : 200; };
 const WORK = [
-  ...D.longform.map(v => ({ ...v, src: 'yt' })).sort((a, b) => rank(a) - rank(b)),
+  ...D.longform.map(v => ({ ...v, src: v.file ? 'file' : 'yt' })).sort((a, b) => rank(a) - rank(b)),
   ...D.clientIG.filter(p => p.kind === 'film').map(p => ({ src: 'ig', id: p.code, r: p.r, title: 'Tour film', client: p.client, roles: ['DP', 'Video Production'] })),
   ...D.ownIG.filter(p => p.kind === 'film').map(p => ({ src: 'ig', id: p.code, r: p.r, title: (p.alt || 'Short film').replace(/\s*#.*$/, '').replace(/\.mp4$/, '').slice(0, 60), client: 'Personal', roles: ['Filmmaker'] })),
 ];
@@ -543,14 +543,15 @@ function renderWork(filter) {
   list.forEach((v, i) => {
     const c = el('div', 'vcard'); c.tabIndex = 0; c.setAttribute('role', 'button');
     c.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === c) { e.preventDefault(); c.click(); } });
-    c.innerHTML = `<div class="thumb">${v.src === 'yt' ? '<img alt="' + esc(v.title) + '">' : ''}<div class="play"><i></i></div></div>
+    c.innerHTML = `<div class="thumb">${v.src === 'yt' || v.src === 'file' ? '<img alt="' + esc(v.title) + '">' : ''}<div class="play"><i></i></div></div>
       <div class="vmeta"><h4>${esc(v.title)}</h4>${v.netflix ? '' : `<span>${esc(v.client)}<i class="vrole"> · ${esc(v.roles[0])}</i></span>`}</div>`;
     editable(c.querySelector('h4'), 'video:' + v.id, esc(v.origTitle), h => { v.title = h == null ? v.origTitle : h.replace(/<[^>]+>/g, ''); });
     const th = c.querySelector('.thumb');
     if (v.src === 'yt') { ytThumb(th.querySelector('img'), v.id); attachPreview(c, th, v.id, { start: 45, cls: 'wide' }); }
+    else if (v.src === 'file') { th.querySelector('img').src = `covers/${v.id}.jpg`; attachPreview(c, th, v.id, { mp4: clipSrc(v.id), start: 8, cls: 'wide' }); }
     else { const crop = igCrop(v.id); crop.classList.add('film'); th.prepend(crop); if (CLIPS.has(v.id)) attachPreview(c, th, v.id, { mp4: clipSrc(v.id) }); }
     shineIO.observe(c);
-    c.onclick = () => (PHONE_UI && !CURATE && playInline(c, th, v)) || (v.src === 'ig' ? (!CURATE && openFeed([v], 0)) : openPlayer(v.src === 'yt' ? { type: 'yt', id: v.id, title: v.netflix ? v.title : `${v.title} — ${v.client}` } : { type: 'ig', id: v.id, title: `${v.title} — ${v.client}` }));
+    c.onclick = () => (PHONE_UI && !CURATE && playInline(c, th, v)) || (v.src === 'ig' ? (!CURATE && openFeed([v], 0)) : openPlayer(v.src === 'file' ? { type: 'file', id: v.id, title: `${v.title} — ${v.client}` } : v.src === 'yt' ? { type: 'yt', id: v.id, title: v.netflix ? v.title : `${v.title} — ${v.client}` } : { type: 'ig', id: v.id, title: `${v.title} — ${v.client}` }));
     g.appendChild(reveal(arrangeable(curatable(c, v.id), 'work', v.id, v.title)));
   });
   collapseWork(list.length);
@@ -783,7 +784,9 @@ let rsz; addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(
 const player = $('#player'), frame = $('#playerFrame');
 function openPlayer({ type, id, title }) {
   frame.className = 'player-frame' + (type === 'ig' ? ' ig' : '');
-  frame.innerHTML = type === 'yt'
+  frame.innerHTML = type === 'file'
+    ? `<video src="${clipSrc(id)}" poster="covers/${id}.jpg" controls autoplay playsinline></video>`
+    : type === 'yt'
     ? `<iframe src="https://www.youtube.com/embed/${id}?autoplay=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(title)}"></iframe>`
     : `<iframe src="${igEmbed(id)}captioned/" title="Instagram post"></iframe>`;
   $('#playerCap').innerHTML = esc(title || '') + (type === 'yt' ? ` <a class="yt-out" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">Watch on YouTube ↗</a>` : '');
@@ -1329,32 +1332,55 @@ const menuBtn = $('#menuBtn'), mm = $('#mobileMenu');
 menuBtn.onclick = () => { const o = mm.classList.toggle('open'); menuBtn.setAttribute('aria-expanded', o); document.body.classList.toggle('menu-open', o); };
 mm.querySelectorAll('a').forEach(a => a.onclick = () => { mm.classList.remove('open'); document.body.classList.remove('menu-open'); menuBtn.setAttribute('aria-expanded', false); });
 
-/* Book-section video: size/position from layout.js; ?video opens a local editor that saves it */
+/* Layout (layout.js): size + position of a few elements; ?layout (or ?video) on localhost opens an editor that saves it */
 (() => {
-  const box = document.querySelector('.book-media'); if (!box) return;
-  const v = Object.assign({ w: 560, x: 0, y: 0 }, window.BOOK_VIDEO || {});
-  const apply = () => { box.style.setProperty('--bv-w', v.w + 'px'); box.style.setProperty('--bv-x', v.x + 'px'); box.style.setProperty('--bv-y', v.y + 'px'); };
-  apply();
-  if (!/[?&]video\b/.test(location.search) || !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
+  const ITEMS = {
+    heroName: { name: 'Name', sel: '.hero h1', def: { s: 170, x: 0, y: 0 }, size: ['Size', 60, 260], vars: v => ({ '--hn-fs': v.s + 'px', '--hn-x': v.x + 'px', '--hn-y': v.y + 'px' }) },
+    heroRoles: { name: 'Job title', sel: '.hero .roles', def: { s: 32, x: 0, y: 0 }, size: ['Size', 14, 64], vars: v => ({ '--hr-fs': v.s + 'px', '--hr-x': v.x + 'px', '--hr-y': v.y + 'px' }) },
+    heroSub: { name: 'Intro text', sel: '.hero .hero-sub', def: { s: 21, x: 0, y: 0 }, size: ['Text size', 14, 40], vars: v => ({ '--hs-fs': v.s + 'px', '--hs-x': v.x + 'px', '--hs-y': v.y + 'px' }) },
+    bookVideo: { name: 'Book video', sel: '.book-media', drag: '.book-media video', def: { s: 560, x: 0, y: 0 }, size: ['Size', 200, 800], vars: v => ({ '--bv-w': v.s + 'px', '--bv-x': v.x + 'px', '--bv-y': v.y + 'px' }) },
+  };
+  const L = window.LAYOUT || {};
+  if (window.BOOK_VIDEO && !L.bookVideo) { const b = window.BOOK_VIDEO; L.bookVideo = { s: b.w, x: b.x, y: b.y }; }
+  const V = {};
+  const apply = k => { const it = ITEMS[k], n = document.querySelector(it.sel); if (!n) return; Object.entries(it.vars(V[k])).forEach(([p, val]) => n.style.setProperty(p, val)); };
+  Object.keys(ITEMS).forEach(k => { V[k] = Object.assign({}, ITEMS[k].def, L[k] || {}); apply(k); });
+  if (!/[?&](layout|video)\b/.test(location.search) || !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
   document.body.classList.add('vlayout');
-  const saved = { ...v };
+  let saved = JSON.parse(JSON.stringify(V)), cur = /[?&]video\b/.test(location.search) ? 'bookVideo' : 'heroSub';
   const p = document.createElement('div'); p.className = 'vpanel';
-  const slider = (k, label, min, max) => `<label>${label}<input type="range" data-k="${k}" min="${min}" max="${max}" step="1"><span data-o="${k}"></span></label>`;
-  p.innerHTML = `<b>Book video layout</b>${slider('w', 'Size', 200, 800)}${slider('x', 'Left / right', -500, 500)}${slider('y', 'Up / down', -400, 400)}
-    <div class="row"><button class="reset" type="button">Undo changes</button><button class="save" type="button">Save</button></div><small>Drag the video to move it. Position applies on computers; phones keep it centred above the form.</small>`;
+  p.innerHTML = `<b>Layout</b><div class="pick">${Object.entries(ITEMS).map(([k, it]) => `<button type="button" data-pick="${k}">${it.name}</button>`).join('')}</div>
+    <label><span data-l="s"></span><input type="range" data-k="s"><span data-o="s"></span></label>
+    <label>Left / right<input type="range" data-k="x" min="-600" max="600"><span data-o="x"></span></label>
+    <label>Up / down<input type="range" data-k="y" min="-400" max="400"><span data-o="y"></span></label>
+    <div class="row"><button class="reset" type="button">Undo changes</button><button class="save" type="button">Save</button></div><small></small>`;
   document.body.appendChild(p);
   const msg = p.querySelector('small');
-  const sync = () => { p.querySelectorAll('input').forEach(i => { i.value = v[i.dataset.k]; p.querySelector(`[data-o="${i.dataset.k}"]`).textContent = v[i.dataset.k]; }); apply(); };
-  p.addEventListener('input', e => { const k = e.target.dataset.k; if (k) { v[k] = +e.target.value; sync(); msg.textContent = 'Not saved yet'; } });
-  p.querySelector('.reset').onclick = () => { Object.assign(v, saved); sync(); msg.textContent = 'Back to the last saved layout'; };
-  p.querySelector('.save').onclick = async () => {
-    try { const r = await fetch('/api/bookvideo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(v) });
-      if (!r.ok) throw 0; Object.assign(saved, v); msg.textContent = 'Saved ✓'; } catch { msg.textContent = 'Could not save, is serve.py running?'; }
+  const sync = () => {
+    const it = ITEMS[cur], v = V[cur], s = p.querySelector('[data-k="s"]');
+    p.querySelector('[data-l="s"]').textContent = it.size[0]; s.min = it.size[1]; s.max = it.size[2];
+    p.querySelectorAll('input').forEach(i => { i.value = v[i.dataset.k]; p.querySelector(`[data-o="${i.dataset.k}"]`).textContent = v[i.dataset.k]; });
+    p.querySelectorAll('[data-pick]').forEach(b => b.classList.toggle('on', b.dataset.pick === cur));
+    document.querySelectorAll('.vsel').forEach(n => n.classList.remove('vsel'));
+    document.querySelector(it.drag || it.sel)?.classList.add('vsel');
+    apply(cur);
   };
-  const vid = box.querySelector('video'); let d = null;
-  vid.addEventListener('pointerdown', e => { d = { sx: e.clientX, sy: e.clientY, x: v.x, y: v.y }; vid.setPointerCapture(e.pointerId); e.preventDefault(); });
-  vid.addEventListener('pointermove', e => { if (!d) return; v.x = Math.round(d.x + e.clientX - d.sx); v.y = Math.round(d.y + e.clientY - d.sy); sync(); msg.textContent = 'Not saved yet'; });
-  vid.addEventListener('pointerup', () => { d = null; });
-  sync(); msg.textContent = 'Drag the video, or use the sliders';
-  setTimeout(() => box.scrollIntoView({ block: 'center' }), 600);
+  const changed = () => { sync(); msg.textContent = 'Not saved yet'; };
+  const select = k => { cur = k; sync(); const n = document.querySelector(ITEMS[k].sel); n && n.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+  p.addEventListener('click', e => { const k = e.target.dataset.pick; if (k) select(k); });
+  p.addEventListener('input', e => { const k = e.target.dataset.k; if (k) { V[cur][k] = +e.target.value; changed(); } });
+  p.querySelector('.reset').onclick = () => { Object.keys(ITEMS).forEach(k => { V[k] = { ...saved[k] }; apply(k); }); sync(); msg.textContent = 'Back to the last saved layout'; };
+  p.querySelector('.save').onclick = async () => {
+    try { const r = await fetch('/api/layout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(V) });
+      if (!r.ok) throw 0; saved = JSON.parse(JSON.stringify(V)); msg.textContent = 'Saved ✓'; } catch { msg.textContent = 'Could not save, is serve.py running?'; }
+  };
+  Object.entries(ITEMS).forEach(([k, it]) => {
+    const n = document.querySelector(it.drag || it.sel); if (!n) return;
+    let d = null;
+    n.addEventListener('pointerdown', e => { if (cur !== k) { cur = k; sync(); } d = { sx: e.clientX, sy: e.clientY, x: V[k].x, y: V[k].y }; n.setPointerCapture(e.pointerId); e.preventDefault(); });
+    n.addEventListener('pointermove', e => { if (!d) return; V[k].x = Math.round(d.x + e.clientX - d.sx); V[k].y = Math.round(d.y + e.clientY - d.sy); changed(); });
+    n.addEventListener('pointerup', () => { d = null; });
+  });
+  sync(); msg.textContent = 'Pick an item, then drag it or use the sliders. Position applies on computers.';
+  setTimeout(() => select(cur), 600);
 })();

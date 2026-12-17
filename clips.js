@@ -37,5 +37,6 @@ window.CLIP_FILES = [
  "Dcj0jf_hcaM",
  "DgFqm1WBwSD",
  "XA_CdOkiuKU",
- "eRgc3C3ymCU"
+ "eRgc3C3ymCU",
+ "btd-flyer-promo"
 ];
