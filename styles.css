@@ -553,7 +553,7 @@ h2{font-size:clamp(38px,5.6vw,80px);line-height:1;letter-spacing:-.035em}
 .vpanel small{display:block;margin-top:10px;color:var(--mute);min-height:1.2em}
 .hero .hero-sub{font-size:var(--hs-fs,21px);max-width:none;width:min(100%,27em)}
 @media(min-width:901px){.hero .hero-sub{transform:translate(var(--hs-x,0px),var(--hs-y,0px))}}
-@media(max-width:720px){.hero .hero-sub{font-size:calc(var(--hs-fs,21px) * .85)}}
+@media(max-width:720px){.hero .hero-sub{font-size:16px}}   /* phones keep the original size; the layout-editor size is for computers */
 .hero h1{font-size:min(var(--hn-fs,170px),15vw)}
 .hero .roles{font-size:min(var(--hr-fs,32px),6vw)}
 @media(min-width:901px){.hero h1{transform:translate(var(--hn-x,0px),var(--hn-y,0px))}.hero .roles{transform:translate(var(--hr-x,0px),var(--hr-y,0px))}}
