@@ -9,5 +9,10 @@ window.TEXT_EDITS = {
  "video:DQ_J09eCBHq": "Vir Das Tour film",
  "video:DKBULohJqyu": "<br>",
  "video:DGBHKfvojAE": "Vir Das at Carnegie Hall",
- "Load more": "Show more (1)"
+ "Load more": "Show more (1)",
+ "video:hometours-julia-brown": "Schoolhouse HomeTours: Julia Brown",
+ "video:hometours-nikki-glazer": "Schoolhouse HomeTours: Nikki Glazer",
+ "video:hometours-dani-stahl": "Schoolhouse HomeTours: Dani Stahl",
+ "video:hometours-anna-speckhart": "Schoolhouse HomeTours: Anna Speckhart &amp; Carlos Quirarte",
+ "video:hometours-ghislaine-vinas": "Schoolhouse HomeTours: Ghislaine Viñas"
 };

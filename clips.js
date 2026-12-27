@@ -38,5 +38,15 @@ window.CLIP_FILES = [
  "DgFqm1WBwSD",
  "XA_CdOkiuKU",
  "eRgc3C3ymCU",
- "btd-flyer-promo"
+ "btd-flyer-promo",
+ "hometours-ghislaine-vinas",
+ "hometours-dani-stahl",
+ "hometours-julia-brown",
+ "hometours-nikki-glazer",
+ "hometours-anna-speckhart",
+ "DN1PMc7Uvp_",
+ "DPhccHIDKzL",
+ "DWo-VVqRFRr",
+ "DZ8Hn2sRQsp",
+ "DbbCereOJ5X"
 ];

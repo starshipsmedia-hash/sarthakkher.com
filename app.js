@@ -74,7 +74,8 @@ function editable(e, keyArg, origArg, onSave) {
   return e;
 }
 textBlocks.forEach(e => editable(e, e._tkey, e._tkey));
-const vTitle = (id, t) => TEXTS['video:' + id] != null ? TEXTS['video:' + id].replace(/<[^>]+>/g, '') : t;
+const plainText = h => new DOMParser().parseFromString(h.replace(/<[^>]+>/g, ''), 'text/html').body.textContent;   // saved title HTML -> plain text (&amp; -> &)
+const vTitle = (id, t) => TEXTS['video:' + id] != null ? plainText(TEXTS['video:' + id]) : t;
 
 /* ---------- removable page elements ----------
    key -> { label, sel, also, pos }. Removed keys are saved in removed-elements.js. */
@@ -110,6 +111,27 @@ const shineIO = new IntersectionObserver(es => es.forEach(e => {
 }), { threshold: 0.6 });
 
 /* ---------- thumbnails ---------- */
+/* edit mode, Home Tours only: "Thumbnail" button, opens the frame picker (cover.html) on top of the page */
+function thumbButton(box, v) {
+  if (!EDIT || !v.id.startsWith('hometours-')) return;
+  const b = el('span', 'thbtn', 'Thumbnail'); b.setAttribute('role', 'button'); b.title = 'Pick a frame for the thumbnail';
+  b.addEventListener('pointerdown', e => e.stopPropagation());   // not a drag in Rearrange
+  b.addEventListener('click', e => {
+    e.stopPropagation(); e.preventDefault();
+    const o = el('div', 'th-pop'), f = document.createElement('iframe');
+    f.src = `cover.html?id=${encodeURIComponent(v.id)}&title=${encodeURIComponent(v.title)}`;
+    const onMsg = m => {
+      if (m.source !== f.contentWindow || m.origin !== location.origin) return;
+      if (m.data === 'close') close();
+      else if (m.data === 'saved') box.querySelector('img').src = `covers/${v.id}.jpg?t=${Date.now()}`;
+    };
+    const close = () => { removeEventListener('message', onMsg); o.remove(); };
+    addEventListener('message', onMsg);
+    o.addEventListener('click', x => { if (x.target === o) close(); });
+    o.appendChild(f); document.body.appendChild(o); f.focus();
+  });
+  box.appendChild(b);
+}
 function ytThumb(img, id, vertical) {
   const order = vertical ? ['oardefault', 'hqdefault'] : ['maxresdefault', 'sddefault', 'hqdefault'];
   let i = 0;
@@ -275,7 +297,7 @@ function buildStrips() {
 buildStrips();
 
 (function clients() {
-  const names = ['Netflix', 'Nimesh Patel', 'Vir Das', 'Rolling Stone'];
+  const names = ['Netflix', 'Nimesh Patel', 'Vir Das', 'Rolling Stone', 'Food52', 'Schoolhouse', 'Sam Morril', 'Chris Distefano', 'Second Hand Exchange', 'Brownstone Boys', 'Complex', 'Andrew Schulz', 'Rohan Joshi', 'Amit Tandon', 'Matteo Lane', 'Gaurav Kapoor'];
   const t = $('#clients');
   names.forEach(n => ui('client-' + slug(n), `Client: ${n}`, `[data-client="${slug(n)}"]`));
   (EDIT ? names : [...names, ...names, ...names, ...names]).forEach(n => {
@@ -343,7 +365,7 @@ function buildShowcase(reel) {
   const sound = box.querySelector('.sc-sound');
   let i = 0, yt = null, muted = true, visible = true, alive = true;
   const h4 = box.querySelector('h4');
-  editable(h4, () => 'video:' + reel[i].id, () => esc(reel[i].origTitle), h => { const v = reel[i]; v.title = h == null ? v.origTitle : h.replace(/<[^>]+>/g, ''); });
+  editable(h4, () => 'video:' + reel[i].id, () => esc(reel[i].origTitle), h => { const v = reel[i]; v.title = h == null ? v.origTitle : plainText(h); });
   const meta = v => { h4.textContent = v.title; box.querySelector('.vmeta span').innerHTML = v.netflix ? '' : `${esc(v.client)}<i class="vrole"> · ${esc(v.roles[0])}</i>`; };
   let snapT = null;
   const place = (p, glide) => {
@@ -545,11 +567,12 @@ function renderWork(filter) {
     c.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === c) { e.preventDefault(); c.click(); } });
     c.innerHTML = `<div class="thumb">${v.src === 'yt' || v.src === 'file' ? '<img alt="' + esc(v.title) + '">' : ''}<div class="play"><i></i></div></div>
       <div class="vmeta"><h4>${esc(v.title)}</h4>${v.netflix ? '' : `<span>${esc(v.client)}<i class="vrole"> · ${esc(v.roles[0])}</i></span>`}</div>`;
-    editable(c.querySelector('h4'), 'video:' + v.id, esc(v.origTitle), h => { v.title = h == null ? v.origTitle : h.replace(/<[^>]+>/g, ''); });
+    editable(c.querySelector('h4'), 'video:' + v.id, esc(v.origTitle), h => { v.title = h == null ? v.origTitle : plainText(h); });
     const th = c.querySelector('.thumb');
     if (v.src === 'yt') { ytThumb(th.querySelector('img'), v.id); attachPreview(c, th, v.id, { start: 45, cls: 'wide' }); }
     else if (v.src === 'file') { th.querySelector('img').src = `covers/${v.id}.jpg`; attachPreview(c, th, v.id, { mp4: clipSrc(v.id), start: 8, cls: 'wide' }); }
     else { const crop = igCrop(v.id); crop.classList.add('film'); th.prepend(crop); if (CLIPS.has(v.id)) attachPreview(c, th, v.id, { mp4: clipSrc(v.id) }); }
+    thumbButton(th, v);
     shineIO.observe(c);
     c.onclick = () => (PHONE_UI && !CURATE && playInline(c, th, v)) || (v.src === 'ig' ? (!CURATE && openFeed([v], 0)) : openPlayer(v.src === 'file' ? { type: 'file', id: v.id, title: `${v.title} — ${v.client}` } : v.src === 'yt' ? { type: 'yt', id: v.id, title: v.netflix ? v.title : `${v.title} — ${v.client}` } : { type: 'ig', id: v.id, title: `${v.title} — ${v.client}` }));
     g.appendChild(reveal(arrangeable(curatable(c, v.id), 'work', v.id, v.title)));
@@ -957,6 +980,8 @@ function arrangeable(tile, name, id, title) {
 }
 /* put a tile before/after another, update the real list (removed posts keep their place) and save */
 function moveTile(name, tile, ref, after) {
+  if (ref && !ref.dataset.vid) { ref = ref.nextElementSibling; after = false; }   // the showcase isn't in the order: the first spot is right after it
+  if (!ref || ref === tile) return;
   const list = listOf(name), before = list.map(x => x.id);
   const [item] = list.splice(list.findIndex(x => x.id === tile.dataset.vid), 1);
   list.splice(list.findIndex(x => x.id === ref.dataset.vid) + (after ? 1 : 0), 0, item);
@@ -1316,7 +1341,7 @@ if (EDIT) {
   bar.querySelector('.cb-old').onclick = () => { showOld = !showOld; applyElements(); rerender(); updateBar(); placeCrosses(); };
   // while rearranging, clicking a video shouldn't open it
   ['work', 'shorts'].forEach(n => gridOf(n).addEventListener('click', e => {
-    if (arranging && !e.target.closest('.mv, .cx')) { e.stopPropagation(); e.preventDefault(); }
+    if (arranging && !e.target.closest('.mv, .cx, .thbtn, .th-pop')) { e.stopPropagation(); e.preventDefault(); }
   }, true));
   let queued = false;
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; placeCrosses(); }); } };

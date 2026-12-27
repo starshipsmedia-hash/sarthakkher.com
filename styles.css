@@ -59,7 +59,7 @@ em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--warm)}
 .clients{padding:40px 0;border-block:1px solid var(--line);display:flex;align-items:center;gap:40px;overflow:hidden}
 .clients .label{padding-left:var(--pad);white-space:nowrap}
 .marquee{overflow:hidden;flex:1;mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
-.marquee-track{display:flex;gap:96px;width:max-content;animation:slide 40s linear infinite}
+.marquee-track{display:flex;gap:96px;width:max-content;animation:slide 172s linear infinite}
 .marquee-track span{font:400 34px var(--serif);white-space:nowrap;color:var(--ink)}
 .marquee-track span:nth-child(even){font-style:italic;color:var(--mute)}
 
@@ -557,3 +557,8 @@ h2{font-size:clamp(38px,5.6vw,80px);line-height:1;letter-spacing:-.035em}
 .hero h1{font-size:min(var(--hn-fs,170px),15vw)}
 .hero .roles{font-size:min(var(--hr-fs,32px),6vw)}
 @media(min-width:901px){.hero h1{transform:translate(var(--hn-x,0px),var(--hn-y,0px))}.hero .roles{transform:translate(var(--hr-x,0px),var(--hr-y,0px))}}
+/* edit mode: thumbnail picker */
+.thbtn{position:absolute;left:10px;bottom:10px;z-index:7;padding:9px 13px;border-radius:8px;background:rgba(12,10,8,.9);color:var(--ink);border:1px solid rgba(239,230,214,.35);font:700 13px/1 var(--sans);cursor:pointer}
+.thbtn:hover{background:var(--accent);color:#fff}
+.th-pop{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.75);display:grid;place-items:center}
+.th-pop iframe{width:min(1060px,96vw);height:min(860px,94vh);border:0;border-radius:16px;background:#141110}
