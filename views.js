@@ -1,4 +1,4 @@
-// Public view counts, id -> views. YouTube from the shorts pages; Instagram from each account's Reels tab (rounded there, e.g. 2.2M). Fetched 2026-12-17.
+// Public view counts, id -> views. YouTube from the shorts pages; Instagram from each account's Reels tab (rounded there, e.g. 2.2M). Fetched 2026-12-17; Schoolhouse, Brownstone Boys, Second Hand Exchange 2026-12-27.
 window.VIEWS = {
  "cHfm0ApHRQc": 626548,
  "hQ9dBCkiVnM": 143669,
@@ -43,5 +43,28 @@ window.VIEWS = {
  "DCCEOL6vwnc": 663000,
  "DBiBephvuL8": 387000,
  "DBLDaZ0P44i": 382000,
- "DANGeFyvZV-": 553000
+ "DANGeFyvZV-": 553000,
+ "DhYQ_ZNSZzX": 617000,
+ "Dg0N0mEyikF": 1500000,
+ "DgiMPHaSEk7": 807000,
+ "Dfm998dywWC": 593000,
+ "DfaGCh4SJVU": 505000,
+ "De18AelSSSw": 655000,
+ "Dej4hAvSgPm": 492000,
+ "DeR42U7yBCS": 1100000,
+ "DbvrhEsytqt": 1100000,
+ "DbLnsPiuxMR": 1100000,
+ "DWo-VVqRFRr": 58900,
+ "DZ8Hn2sRQsp": 3600000,
+ "DbbCereOJ5X": 31900,
+ "DQpg0Gvj1tn": 71200,
+ "DQXY8LIDvZv": 122000,
+ "DPzkEy-CpJD": 101000,
+ "DPhccHIDKzL": 139000,
+ "DPPqk98DCNf": 173000,
+ "DO9WsQ6DDee": 73400,
+ "DOHvEgfji9R": 61700,
+ "DN1PMc7Uvp_": 68600,
+ "DMa2HL2x75z": 114000,
+ "DMIwnAENj9-": 80200
 };

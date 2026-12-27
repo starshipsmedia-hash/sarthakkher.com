@@ -133,7 +133,7 @@ function thumbButton(box, v) {
   box.appendChild(b);
 }
 function ytThumb(img, id, vertical) {
-  const order = vertical ? ['oardefault', 'hqdefault'] : ['maxresdefault', 'sddefault', 'hqdefault'];
+  const order = vertical ? ['oardefault', 'oar2', 'hqdefault'] : ['maxresdefault', 'sddefault', 'hqdefault'];
   let i = 0;
   const next = () => { if (i < order.length) img.src = `https://i.ytimg.com/vi/${id}/${order[i++]}.jpg`; };
   img.addEventListener('error', next);
@@ -569,8 +569,8 @@ function renderWork(filter) {
       <div class="vmeta"><h4>${esc(v.title)}</h4>${v.netflix ? '' : `<span>${esc(v.client)}<i class="vrole"> · ${esc(v.roles[0])}</i></span>`}</div>`;
     editable(c.querySelector('h4'), 'video:' + v.id, esc(v.origTitle), h => { v.title = h == null ? v.origTitle : plainText(h); });
     const th = c.querySelector('.thumb');
-    if (v.src === 'yt') { ytThumb(th.querySelector('img'), v.id); attachPreview(c, th, v.id, { start: 45, cls: 'wide' }); }
-    else if (v.src === 'file') { th.querySelector('img').src = `covers/${v.id}.jpg`; attachPreview(c, th, v.id, { mp4: clipSrc(v.id), start: 8, cls: 'wide' }); }
+    if (v.src === 'yt') { ytThumb(th.querySelector('img'), v.id); attachPreview(c, th, v.id, { cls: 'wide' }); }
+    else if (v.src === 'file') { th.querySelector('img').src = `covers/${v.id}.jpg`; attachPreview(c, th, v.id, { mp4: clipSrc(v.id), cls: 'wide' }); }
     else { const crop = igCrop(v.id); crop.classList.add('film'); th.prepend(crop); if (CLIPS.has(v.id)) attachPreview(c, th, v.id, { mp4: clipSrc(v.id) }); }
     thumbButton(th, v);
     shineIO.observe(c);
