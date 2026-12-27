@@ -300,9 +300,25 @@ buildStrips();
   const names = ['Netflix', 'Nimesh Patel', 'Vir Das', 'Rolling Stone', 'Food52', 'Schoolhouse', 'Sam Morril', 'Chris Distefano', 'Second Hand Exchange', 'Brownstone Boys', 'Complex', 'Andrew Schulz', 'Rohan Joshi', 'Amit Tandon', 'Matteo Lane', 'Gaurav Kapoor'];
   const t = $('#clients');
   names.forEach(n => ui('client-' + slug(n), `Client: ${n}`, `[data-client="${slug(n)}"]`));
-  (EDIT ? names : [...names, ...names, ...names, ...names]).forEach(n => {
-    const x = el('span', null, esc(n)); x.dataset.client = slug(n); t.appendChild(x);
-  });
+  const add = () => names.forEach((n, i) => { const x = el('span', i % 2 ? 'alt' : null, esc(n)); x.dataset.client = slug(n); t.appendChild(x); });
+  add();
+  /* One short set of names that loops: whatever leaves on the left goes to the back of the line.
+     (A long repeated strip as one CSS animation got too wide for some browsers to move.) */
+  const SPEED = 55;   // pixels per second
+  let x = 0, last = 0, still = false;
+  const tick = now => {
+    requestAnimationFrame(tick);
+    const dt = Math.min(now - last, 100) / 1000; last = now;
+    if (EDIT && !arranging) { if (!still) { t.style.transform = ''; x = 0; still = true; } return; }   // names sit still while being edited
+    still = false;
+    const first = t.firstElementChild; if (!first || document.hidden) return;
+    const gap = parseFloat(getComputedStyle(t).columnGap) || 0, w = first.offsetWidth ? first.offsetWidth + gap : 0;
+    x -= SPEED * dt;
+    if (-x >= w) { x += w; t.appendChild(first); }
+    t.style.transform = `translate3d(${x}px,0,0)`;
+  };
+  if (!EDIT) for (let i = 0; i < 3 && t.scrollWidth < innerWidth + 700; i++) add();   // very wide screens or short lists
+  requestAnimationFrame(now => { last = now; tick(now); });
 })();
 
 /* ---------- chips helper ---------- */

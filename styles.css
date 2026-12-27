@@ -59,9 +59,9 @@ em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--warm)}
 .clients{padding:40px 0;border-block:1px solid var(--line);display:flex;align-items:center;gap:40px;overflow:hidden}
 .clients .label{padding-left:var(--pad);white-space:nowrap}
 .marquee{overflow:hidden;flex:1;mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
-.marquee-track{display:flex;gap:96px;width:max-content;animation:slide 172s linear infinite}
+.marquee-track{display:flex;gap:96px;width:max-content;will-change:transform}/* moved by clients() in app.js */
 .marquee-track span{font:400 34px var(--serif);white-space:nowrap;color:var(--ink)}
-.marquee-track span:nth-child(even){font-style:italic;color:var(--mute)}
+.marquee-track span.alt{color:var(--mute)}
 
 /* sections */
 .section{padding:120px var(--pad) 40px}
@@ -273,7 +273,7 @@ em{font-style:normal;font-weight:inherit}
 h1,h2,h3,.mark,.vmeta h4,.marquee-track span,.services li,.direct,.mobile-menu a,.feed-info h4,.player-cap{font-weight:700;letter-spacing:-.02em}
 .hero h1{font-weight:700;font-size:clamp(56px,11vw,170px);line-height:.95;letter-spacing:-.01em}
 h2{font-size:clamp(38px,5.6vw,80px);line-height:1;letter-spacing:-.035em}
-.marquee-track span:nth-child(even){font-style:normal}
+
 .label,.edge,.vmeta span,.stile .tag,.ptag,.form label,.feed-count,.scroll-hint{letter-spacing:.04em}
 .mark{font-size:22px}
 .nav nav{font-size:14px}
@@ -301,9 +301,9 @@ h2{font-size:clamp(38px,5.6vw,80px);line-height:1;letter-spacing:-.035em}
 /* ---------- ?edit: an x on every element ---------- */
 .editing .roles{height:auto;overflow:visible}
 .editing #role{display:flex;flex-wrap:wrap;gap:12px 30px;font-size:20px}
-.editing .strip,.editing .marquee-track{animation:none}
-.editing .marquee{overflow:visible;mask-image:none;-webkit-mask-image:none}
-.editing .marquee-track{flex-wrap:wrap;width:auto;gap:24px 60px}
+.editing .strip{animation:none}
+.editing:not(.arranging) .marquee{overflow:visible;mask-image:none;-webkit-mask-image:none}
+.editing:not(.arranging) .marquee-track{flex-wrap:wrap;width:auto;gap:24px 60px}
 .editing .cx{opacity:1;transform:none}
 .clean-preview .cx,.clean-preview .ux-layer{display:none}
 .ux-layer{position:fixed;inset:0;z-index:70;pointer-events:none}
@@ -553,7 +553,7 @@ h2{font-size:clamp(38px,5.6vw,80px);line-height:1;letter-spacing:-.035em}
 .vpanel small{display:block;margin-top:10px;color:var(--mute);min-height:1.2em}
 .hero .hero-sub{font-size:var(--hs-fs,21px);max-width:none;width:min(100%,27em)}
 @media(min-width:901px){.hero .hero-sub{transform:translate(var(--hs-x,0px),var(--hs-y,0px))}}
-@media(max-width:720px){.hero .hero-sub{font-size:16px}}   /* phones keep the original size; the layout-editor size is for computers */
+@media(max-width:720px){.hero .hero-sub{font-size:16px}body:not(.editing) .hero .hero-sub br{display:none}}   /* phones keep the original size; the layout-editor size is for computers */
 .hero h1{font-size:min(var(--hn-fs,170px),15vw)}
 .hero .roles{font-size:min(var(--hr-fs,32px),6vw)}
 @media(min-width:901px){.hero h1{transform:translate(var(--hn-x,0px),var(--hn-y,0px))}.hero .roles{transform:translate(var(--hr-x,0px),var(--hr-y,0px))}}
